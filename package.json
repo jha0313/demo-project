@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "type-check": "tsc --noEmit",
+    "validate:schema": "node scripts/validate-openai-schema.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

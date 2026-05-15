@@ -54,6 +54,26 @@ actionItems가 없으면 빈 배열 []을 반환. 절대 누락하지 말 것.`;
 export async function analyzeMessages(
   messages: ChatMessage[]
 ): Promise<AnalysisResult> {
+  if (process.env.MOCK_OPENAI === "1") {
+    return {
+      summary: `[MOCK] ${messages.length}개 메시지를 받아 분석한 것으로 가정한 결과입니다.`,
+      actionItems: [
+        {
+          who: "전체",
+          what: "[MOCK] 실제 분석 결과 자리에 들어갈 액션 아이템",
+          why: "[MOCK] OPENAI_API_KEY 없이 동작을 확인하기 위한 픽스처",
+        },
+      ],
+      topics: [
+        { title: "[MOCK] 토픽", detail: "[MOCK] 실제 토픽 요약이 여기 들어옵니다." },
+      ],
+      vibe: {
+        activeUsers: messages.slice(0, 3).map((m) => m.user).filter(Boolean),
+        mood: "[MOCK] 분위기 자리표시자",
+      },
+    };
+  }
+
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     throw new Error("OPENAI_API_KEY 환경변수가 설정되지 않았습니다.");
