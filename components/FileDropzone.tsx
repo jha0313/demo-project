@@ -42,6 +42,7 @@ export function FileDropzone({ onParsed, onError }: Props) {
   return (
     <div className="w-full">
       <div
+        data-drag={dragOver}
         onDragOver={(e) => {
           e.preventDefault();
           setDragOver(true);
@@ -54,11 +55,7 @@ export function FileDropzone({ onParsed, onError }: Props) {
           if (file) handleFile(file);
         }}
         onClick={() => inputRef.current?.click()}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-10 transition ${
-          dragOver
-            ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30"
-            : "border-zinc-300 hover:border-zinc-400 dark:border-zinc-700 dark:hover:border-zinc-600"
-        }`}
+        className="dropzone glass flex cursor-pointer flex-col items-center justify-center px-8 py-16 text-center"
       >
         <input
           ref={inputRef}
@@ -70,39 +67,92 @@ export function FileDropzone({ onParsed, onError }: Props) {
             if (file) handleFile(file);
           }}
         />
-        <p className="text-base font-medium text-zinc-800 dark:text-zinc-200">
-          {fileName ? `📄 ${fileName}` : "CSV 파일을 끌어다 놓거나 클릭해서 업로드"}
+
+        <span
+          className={`grid h-14 w-14 place-items-center rounded-2xl border border-white/10 transition-all duration-300 ${
+            dragOver ? "scale-110 [background:var(--grad-brand)]" : "bg-white/5"
+          }`}
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke={dragOver ? "#1c1500" : "currentColor"}
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="text-ink-soft"
+          >
+            <path d="M12 16V4m0 0L7 9m5-5 5 5" />
+            <path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" />
+          </svg>
+        </span>
+
+        <p className="mt-5 max-w-md text-lg font-semibold text-ink sm:text-xl">
+          {fileName ?? "CSV 파일을 끌어다 놓거나 클릭"}
         </p>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          카카오톡 채팅방 내보내기(.csv) 지원
+        <p className="mt-2 text-sm text-ink-faint">
+          {fileName ? "다른 파일로 교체하려면 다시 클릭하세요" : "카카오톡 채팅방 내보내기(.csv)를 지원합니다"}
         </p>
       </div>
 
       {meta && (
-        <div className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
-          총 <span className="font-semibold text-zinc-900 dark:text-zinc-100">{meta.totalRows.toLocaleString()}</span>행 중
-          시스템 메시지 <span className="font-semibold">{meta.filteredOut.toLocaleString()}</span>개 제외
-          → 분석 가능 메시지 <span className="font-semibold text-zinc-900 dark:text-zinc-100">{(meta.totalRows - meta.filteredOut).toLocaleString()}</span>개
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          <Stat label="총 메시지" value={meta.totalRows} glow="#ffc400" />
+          <Stat label="시스템 제외" value={meta.filteredOut} glow="#ff8a3d" />
+          <Stat label="분석 대상" value={meta.totalRows - meta.filteredOut} glow="#fee500" highlight />
         </div>
       )}
 
       {preview && preview.length > 0 && (
-        <div className="mt-4 overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
-          <div className="bg-zinc-50 px-4 py-2 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
-            미리보기 (첫 5개)
+        <div className="glass mt-4 overflow-hidden">
+          <div className="flex items-center justify-between border-b border-line px-5 py-3 font-mono text-[0.66rem] uppercase tracking-[0.2em] text-ink-faint">
+            <span>미리보기</span>
+            <span>First 5</span>
           </div>
-          <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+          <ul className="divide-y divide-white/5">
             {preview.map((m, i) => (
-              <li key={i} className="px-4 py-2 text-sm">
-                <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                  {m.timestamp} · <span className="font-medium">{m.user}</span>
+              <li key={i} className="px-5 py-3.5">
+                <div className="font-mono text-[0.68rem] text-ink-faint">
+                  <span>{m.timestamp}</span> · <span className="text-gold">{m.user}</span>
                 </div>
-                <div className="mt-1 line-clamp-2 text-zinc-800 dark:text-zinc-200">{m.message}</div>
+                <div className="mt-1 line-clamp-2 text-sm leading-relaxed text-ink-soft">
+                  {m.message}
+                </div>
               </li>
             ))}
           </ul>
         </div>
       )}
+    </div>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  glow,
+  highlight,
+}: {
+  label: string;
+  value: number;
+  glow: string;
+  highlight?: boolean;
+}) {
+  return (
+    <div
+      className="glass glass-glow px-4 py-3.5"
+      style={{ "--glow": glow } as React.CSSProperties}
+    >
+      <div className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-ink-faint">
+        {label}
+      </div>
+      <div
+        className={`mt-1 font-mono text-xl font-semibold ${highlight ? "text-gold" : "text-ink"}`}
+      >
+        {value.toLocaleString()}
+      </div>
     </div>
   );
 }

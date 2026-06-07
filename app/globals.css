@@ -1,26 +1,420 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@latest/dist/web/variable/pretendardvariable.min.css");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* ── 디자인 토큰: 다크 글래스 + 카카오 옐로우 글로우 ─────────────── */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: #0c0a05;
+  --color-bg-soft: #15110a;
+
+  --color-ink: #faf6ea;
+  --color-ink-soft: #cfc6b0;
+  --color-ink-faint: #8c8369;
+  --color-line: rgba(255, 248, 220, 0.1);
+
+  /* 카카오 옐로우 패밀리 — 카드별로 회전시켜 쓰는 따뜻한 액센트 */
+  --color-gold: #fee500; /* 카카오 시그니처 옐로우 */
+  --color-amber: #ffc400;
+  --color-honey: #ffb300;
+  --color-orange: #ff8a3d;
+  --color-coral: #ff5a4d; /* 에러/경고용 따뜻한 레드 */
+
+  /* 옐로우 버튼 위 잉크 (카카오 다크 브라운 톤) */
+  --color-btn-ink: #1c1500;
+
+  --font-sans: "Pretendard Variable", Pretendard, ui-sans-serif, system-ui,
+    -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── 베이스 ──────────────────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+  --grad-brand: linear-gradient(120deg, #fff06b 0%, #fee500 46%, #ffb300 100%);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* 미세 노이즈 그레인 — 다크 표면 위 깊이감 */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+}
+
+/* 콘텐츠는 배경 레이어 위로 */
+body > main,
+body > footer {
+  position: relative;
+  z-index: 1;
+}
+
+::selection {
+  background: rgba(254, 229, 0, 0.34);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 248, 220, 0.13);
+  border: 3px solid var(--color-bg);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(254, 229, 0, 0.35);
+}
+
+/* ── 오로라 배경 (떠다니는 따뜻한 글로우 블롭) ──────────────────── */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.aurora .blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(95px);
+  opacity: 0.45;
+  will-change: transform;
+}
+.aurora .blob-1 {
+  width: 46vw;
+  height: 46vw;
+  top: -14vw;
+  left: -8vw;
+  background: radial-gradient(circle at 30% 30%, #f5c400, transparent 70%);
+  animation: drift-a 22s ease-in-out infinite;
+}
+.aurora .blob-2 {
+  width: 40vw;
+  height: 40vw;
+  top: -6vw;
+  right: -10vw;
+  background: radial-gradient(circle at 60% 40%, #ff8a00, transparent 70%);
+  animation: drift-b 26s ease-in-out infinite;
+}
+.aurora .blob-3 {
+  width: 38vw;
+  height: 38vw;
+  bottom: -16vw;
+  left: 28vw;
+  background: radial-gradient(circle at 50% 50%, #ffd24d, transparent 70%);
+  animation: drift-c 30s ease-in-out infinite;
+}
+
+/* ── 컴포넌트 프리미티브 ─────────────────────────────────────────── */
+@layer components {
+  /* 프로스티드 글라스 카드 */
+  .glass {
+    position: relative;
+    background: rgba(255, 252, 240, 0.045);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid rgba(255, 248, 220, 0.09);
+    border-radius: 1.5rem;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 250, 230, 0.12),
+      0 24px 60px -28px rgba(0, 0, 0, 0.85);
+  }
+
+  /* 카드 상단의 은은한 액센트 스포트라이트 (--glow 컬러 사용) */
+  .glass-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      150deg,
+      color-mix(in oklab, var(--glow, #fee500) 70%, transparent),
+      transparent 42%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  /* 호버 인터랙션 — 살짝 떠오르며 액센트 글로우 */
+  .glass-hover {
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.35s ease,
+      border-color 0.35s ease;
+  }
+  .glass-hover:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in oklab, var(--glow, #fee500) 45%, transparent);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 250, 230, 0.14),
+      0 30px 70px -26px rgba(0, 0, 0, 0.9),
+      0 0 50px -14px color-mix(in oklab, var(--glow, #fee500) 60%, transparent);
+  }
+
+  /* 모노 키커 라벨 (앞에 그라데이션 점) */
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .kicker::before {
+    content: "";
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--glow, var(--grad-brand));
+    box-shadow: 0 0 10px 0 color-mix(in oklab, var(--glow, #fee500) 80%, transparent);
+  }
+
+  /* 그라데이션 텍스트 */
+  .text-gradient {
+    background: var(--grad-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* 글라스 칩 / 태그 */
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.01em;
+    border: 1px solid rgba(255, 248, 220, 0.13);
+    background: rgba(255, 250, 230, 0.05);
+    padding: 0.22rem 0.62rem;
+    border-radius: 999px;
+    color: var(--color-ink-soft);
+    white-space: nowrap;
+  }
+
+  /* 그라데이션 CTA 버튼 (글로우 + 셰이머) */
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+    font-weight: 700;
+    color: var(--color-btn-ink);
+    background: var(--grad-brand);
+    background-size: 180% 180%;
+    border-radius: 999px;
+    box-shadow:
+      0 10px 30px -8px rgba(254, 229, 0, 0.5),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.25s ease,
+      background-position 0.6s ease;
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background-position: 100% 0;
+    box-shadow:
+      0 16px 40px -8px rgba(255, 179, 0, 0.6),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.5);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0);
+  }
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(
+      100deg,
+      transparent,
+      rgba(255, 255, 255, 0.6),
+      transparent
+    );
+    transform: skewX(-18deg);
+  }
+  .btn-primary:hover:not(:disabled)::after {
+    animation: shimmer 0.9s ease;
+  }
+  .btn-primary:disabled {
+    opacity: 0.4;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* 세그먼트 토글 (글라스 트랙 + 그라데이션 활성) */
+  .seg {
+    display: inline-flex;
+    gap: 0.3rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 248, 220, 0.1);
+    background: rgba(255, 250, 230, 0.04);
+  }
+  .seg-btn {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 0.42rem 0.95rem;
+    border-radius: 999px;
+    color: var(--color-ink-soft);
+    transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .seg-btn[data-active="true"] {
+    color: var(--color-btn-ink);
+    background: var(--grad-brand);
+    box-shadow: 0 6px 18px -6px rgba(254, 229, 0, 0.6);
+  }
+  .seg-btn:not([data-active="true"]):not(:disabled):hover {
+    color: var(--color-ink);
+    background: rgba(255, 250, 230, 0.07);
+  }
+
+  /* 드롭존 — 그라데이션 점선 액자 */
+  .dropzone {
+    position: relative;
+    border-radius: 1.5rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .dropzone::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255, 248, 220, 0.18) 0 10px,
+      transparent 10px 20px
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    transition: background 0.3s ease, opacity 0.3s ease;
+  }
+  .dropzone[data-drag="true"] {
+    transform: scale(1.01);
+    box-shadow: 0 0 60px -16px rgba(254, 229, 0, 0.6);
+  }
+  .dropzone[data-drag="true"]::after {
+    background: var(--grad-brand);
+  }
+}
+
+/* ── 모션 ────────────────────────────────────────────────────────── */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    left: 130%;
+  }
+}
+
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes drift-a {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(8vw, 6vw) scale(1.12);
+  }
+}
+@keyframes drift-b {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-7vw, 9vw) scale(1.18);
+  }
+}
+@keyframes drift-c {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(6vw, -8vw) scale(1.1);
+  }
+}
+
+.reveal {
+  animation: rise 0.7s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  animation-delay: var(--d, 0s);
+}
+
+.dots span {
+  animation: blink 1.2s infinite both;
+}
+.dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .dots span,
+  .aurora .blob,
+  .btn-primary::after {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }

@@ -1,97 +1,147 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import type { AnalysisResult as Result } from "@/lib/openai";
 
 type Props = {
   result: Result;
 };
 
+const card = (glow: string, delay: number): CSSProperties =>
+  ({ "--glow": glow, "--d": `${delay}ms` } as CSSProperties);
+
 export function AnalysisResult({ result }: Props) {
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-      <Card title="📋 전체 요약" accent="bg-blue-100 dark:bg-blue-950/40">
-        <p className="whitespace-pre-line leading-relaxed text-zinc-800 dark:text-zinc-200">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      {/* 요약 — 전폭 */}
+      <article
+        className="reveal glass glass-glow glass-hover p-6 sm:p-8 lg:col-span-12"
+        style={card("#fee500", 0)}
+      >
+        <div className="kicker mb-4" style={{ "--glow": "#fee500" } as CSSProperties}>
+          Summary · 전체 요약
+        </div>
+        <p className="whitespace-pre-line text-[1.08rem] leading-relaxed text-ink">
           {result.summary}
         </p>
-      </Card>
+      </article>
 
-      <Card title="✅ 방장이 답변·대응할 것" accent="bg-amber-100 dark:bg-amber-950/40">
+      {/* 방장이 대응할 일 — 좌측 넓게 */}
+      <article
+        className="reveal glass glass-glow glass-hover p-6 sm:p-7 lg:col-span-7"
+        style={card("#ff8a3d", 80)}
+      >
+        <header className="mb-5 flex items-center gap-3">
+          <span className="kicker" style={{ "--glow": "#ff8a3d" } as CSSProperties}>
+            Action
+          </span>
+          <h3 className="text-xl font-bold text-ink">방장이 대응할 일</h3>
+          <span className="chip ml-auto">{result.actionItems.length}</span>
+        </header>
+
         {result.actionItems.length === 0 ? (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">대응이 필요한 항목이 없습니다.</p>
+          <Empty>대응이 필요한 항목이 없습니다.</Empty>
         ) : (
-          <ul className="space-y-3">
+          <ol className="space-y-3">
             {result.actionItems.map((item, i) => (
-              <li key={i} className="rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="flex items-start gap-2">
-                  <input type="checkbox" className="mt-1 h-4 w-4 rounded" />
-                  <div className="flex-1">
-                    <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{item.what}</div>
-                    <div className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                      <span className="font-medium">관련:</span> {item.who} · <span className="font-medium">이유:</span> {item.why}
-                    </div>
+              <li
+                key={i}
+                className="flex gap-4 border-t border-white/5 pt-3 first:border-t-0 first:pt-0"
+              >
+                <span className="w-8 shrink-0 font-mono text-2xl font-bold leading-none text-orange">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div className="flex-1">
+                  <div className="flex items-start gap-2.5">
+                    <input
+                      type="checkbox"
+                      className="mt-1 h-4 w-4 rounded"
+                      style={{ accentColor: "#ff8a3d" }}
+                    />
+                    <p className="text-[0.95rem] font-medium leading-snug text-ink">{item.what}</p>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 pl-6.5 text-xs text-ink-soft">
+                    <span className="chip">@{item.who}</span>
+                    <span>{item.why}</span>
                   </div>
                 </div>
               </li>
             ))}
-          </ul>
+          </ol>
         )}
-      </Card>
+      </article>
 
-      <Card title="💬 주요 토픽·이슈" accent="bg-emerald-100 dark:bg-emerald-950/40">
-        {result.topics.length === 0 ? (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">주요 토픽이 없습니다.</p>
-        ) : (
-          <ul className="space-y-3">
-            {result.topics.map((t, i) => (
-              <li key={i}>
-                <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">#{t.title}</div>
-                <div className="mt-0.5 text-sm text-zinc-700 dark:text-zinc-300">{t.detail}</div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      {/* 우측 컬럼 — 토픽 + 분위기 */}
+      <div className="flex flex-col gap-5 lg:col-span-5">
+        <article
+          className="reveal glass glass-glow glass-hover p-6 sm:p-7"
+          style={card("#ffc400", 160)}
+        >
+          <header className="mb-4 flex items-center gap-3">
+            <span className="kicker" style={{ "--glow": "#ffc400" } as CSSProperties}>
+              Topics
+            </span>
+            <h3 className="text-xl font-bold text-ink">주요 토픽</h3>
+            <span className="chip ml-auto">{result.topics.length}</span>
+          </header>
 
-      <Card title="🔥 활성 사용자·분위기" accent="bg-rose-100 dark:bg-rose-950/40">
-        <div className="mb-3">
-          <div className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-            활성 사용자
+          {result.topics.length === 0 ? (
+            <Empty>주요 토픽이 없습니다.</Empty>
+          ) : (
+            <ul className="space-y-4">
+              {result.topics.map((t, i) => (
+                <li key={i} className="border-t border-white/5 pt-3 first:border-t-0 first:pt-0">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-mono text-xs text-amber">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <h4 className="text-base font-semibold text-ink">{t.title}</h4>
+                  </div>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-soft">{t.detail}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+
+        <article
+          className="reveal glass glass-glow glass-hover p-6 sm:p-7"
+          style={card("#ffb300", 240)}
+        >
+          <div className="kicker mb-4" style={{ "--glow": "#ffb300" } as CSSProperties}>
+            Vibe · 분위기
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {result.vibe.activeUsers.map((u, i) => (
-              <span
-                key={i}
-                className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-              >
-                {u}
-              </span>
-            ))}
+
+          <div className="mb-5">
+            <div className="mb-2.5 font-mono text-[0.64rem] uppercase tracking-[0.18em] text-ink-faint">
+              활성 사용자
+            </div>
+            {result.vibe.activeUsers.length === 0 ? (
+              <p className="text-sm italic text-ink-faint">집계된 사용자가 없습니다.</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {result.vibe.activeUsers.map((u, i) => (
+                  <span key={i} className="chip">
+                    @{u}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
-        <div>
-          <div className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-            분위기
-          </div>
-          <p className="text-sm text-zinc-800 dark:text-zinc-200">{result.vibe.mood}</p>
-        </div>
-      </Card>
+
+          <blockquote className="rounded-2xl border border-white/8 bg-white/5 p-4">
+            <p className="text-lg font-medium leading-snug text-ink">
+              <span className="text-honey">“</span>
+              {result.vibe.mood}
+              <span className="text-honey">”</span>
+            </p>
+          </blockquote>
+        </article>
+      </div>
     </div>
   );
 }
 
-function Card({
-  title,
-  accent,
-  children,
-}: {
-  title: string;
-  accent: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-      <header className={`px-5 py-3 text-sm font-semibold ${accent}`}>{title}</header>
-      <div className="p-5">{children}</div>
-    </section>
-  );
+function Empty({ children }: { children: React.ReactNode }) {
+  return <p className="text-sm italic text-ink-faint">{children}</p>;
 }
