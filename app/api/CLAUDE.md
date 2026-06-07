@@ -37,4 +37,4 @@
 - `topics` (`{ title, detail }[]`)
 - `vibe` (`{ activeUsers: string[], mood: string }`)
 
-OpenAI 호출은 `response_format: { type: "json_object" }` 모드라 모델이 JSON을 강제로 출력하지만, 서버 측 스키마 검증(zod 등)은 없다. **스키마를 변경할 때는 `lib/openai.ts`의 타입과 `SYSTEM_PROMPT`를 반드시 함께 수정**할 것 — 둘이 어긋나면 런타임에 조용히 깨진다.
+OpenAI 호출은 `response_format: { type: "json_object" }` 모드라 모델이 JSON을 강제로 출력하지만, 서버 측 스키마 검증(zod 등)은 없다. **스키마를 변경할 때는 `lib/openai.ts`의 타입과 `SYSTEM_PROMPT`를 반드시 함께 수정**할 것 — 둘이 어긋나면 런타임에 조용히 깨진다. 변경 후 `npm run validate:schema`로 두 정의의 키 집합 일치를 확인할 수 있다(한계: `type` alias만 추적, interface/union 비지원).

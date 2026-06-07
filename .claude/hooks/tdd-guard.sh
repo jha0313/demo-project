@@ -39,6 +39,14 @@ case "$FILE_PATH" in
     ;;
 esac
 
+# components/ 는 presentation 레이어(비즈니스 로직 없음) — 유닛 테스트 대상 외, 허용.
+# 로직은 lib/ 에 두고 거기서 TDD를 강제한다.
+case "$FILE_PATH" in
+  */components/*)
+    exit 0
+    ;;
+esac
+
 # lib/ 또는 소스 파일이면 테스트 파일 존재 여부 확인
 case "$FILE_PATH" in
   *.ts|*.tsx|*.js|*.jsx)
