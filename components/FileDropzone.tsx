@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import posthog from "posthog-js";
 import { parseChatCsv, type ChatMessage } from "@/lib/csvParse";
 
 type Props = {
@@ -23,6 +24,12 @@ export function FileDropzone({ onParsed, onError }: Props) {
         setFileName(file.name);
         setPreview(result.messages.slice(0, 5));
         setMeta({ totalRows: result.totalRows, filteredOut: result.filteredOut });
+        posthog.capture("csv_uploaded", {
+          file_name: file.name,
+          total_rows: result.totalRows,
+          filtered_out: result.filteredOut,
+          message_count: result.messages.length,
+        });
         onParsed(result.messages, {
           totalRows: result.totalRows,
           filteredOut: result.filteredOut,
@@ -30,6 +37,7 @@ export function FileDropzone({ onParsed, onError }: Props) {
         });
       } catch (err) {
         const msg = err instanceof Error ? err.message : "파일을 읽을 수 없습니다.";
+        posthog.capture("csv_parse_error", { error_message: msg });
         onError(msg);
         setFileName(null);
         setPreview(null);

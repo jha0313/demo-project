@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import posthog from "posthog-js";
 
 type Props = {
   recentN: number;
@@ -30,7 +31,10 @@ export function AnalysisOptions({ recentN, onChange, onAnalyze, disabled, loadin
               key={n}
               type="button"
               data-active={recentN === n}
-              onClick={() => onChange(n)}
+              onClick={() => {
+                onChange(n);
+                posthog.capture("analysis_scope_changed", { message_count: n });
+              }}
               disabled={disabled}
               className="seg-btn disabled:cursor-not-allowed disabled:opacity-50"
             >

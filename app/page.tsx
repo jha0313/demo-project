@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import posthog from "posthog-js";
 import { FileDropzone } from "@/components/FileDropzone";
 import { AnalysisOptions } from "@/components/AnalysisOptions";
 import { AnalysisResult } from "@/components/AnalysisResult";
@@ -18,11 +19,19 @@ export default function Home() {
     setLoading(true);
     setError(null);
     setResult(null);
+    const slice = messages.slice(-recentN);
+    posthog.capture("analysis_started", {
+      message_count: slice.length,
+      total_messages: messages.length,
+      scope: recentN,
+    });
     try {
-      const slice = messages.slice(-recentN);
       const res = await fetch("/api/analyze", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-posthog-distinct-id": posthog.get_distinct_id() ?? "",
+        },
         body: JSON.stringify({ messages: slice }),
       });
       const data = await res.json();
@@ -30,8 +39,20 @@ export default function Home() {
         throw new Error(data?.error || `요청 실패 (${res.status})`);
       }
       setResult(data.result);
+      posthog.capture("analysis_completed", {
+        message_count: slice.length,
+        scope: recentN,
+        action_items_count: data.result?.actionItems?.length ?? 0,
+        topics_count: data.result?.topics?.length ?? 0,
+      });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "분석 중 오류가 발생했습니다.");
+      const message = err instanceof Error ? err.message : "분석 중 오류가 발생했습니다.";
+      posthog.captureException(err, { message_count: slice.length });
+      posthog.capture("analysis_failed", {
+        error_message: message,
+        message_count: slice.length,
+      });
+      setError(message);
     } finally {
       setLoading(false);
     }
